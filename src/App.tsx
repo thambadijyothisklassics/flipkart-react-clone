@@ -9,13 +9,17 @@ import {
   useLocation,
 } from "react-router-dom";
 
-/* Common components */
+/* ==========================================
+   COMMON COMPONENTS
+========================================== */
 
 import Navbar from "./components/Navbar";
 import CategoryMenu from "./components/CategoryMenu";
 import Footer from "./components/Footer";
 
-/* Homepage and category pages */
+/* ==========================================
+   HOMEPAGE AND CATEGORY PAGES
+========================================== */
 
 import Home, {
   CategoryLandingPage,
@@ -23,7 +27,9 @@ import Home, {
 
 import Login from "./pages/Login";
 
-/* Lazy loading pages */
+/* ==========================================
+   LAZY LOADING PAGES
+========================================== */
 
 const Products = lazy(
   () => import("./pages/Products")
@@ -58,8 +64,10 @@ const MyOrders = lazy(
 );
 
 /* ==========================================
-   GLOBAL HORIZONTAL SCROLLING
-   ALL WEBSITE PAGES
+   GLOBAL MANUAL BANNER DRAGGING
+
+   Mouse wheel: Normal page scrolling
+   Mouse drag: Horizontal banner movement
 ========================================== */
 
 function useGlobalHorizontalScroll() {
@@ -78,14 +86,18 @@ function useGlobalHorizontalScroll() {
 
     let suppressClick = false;
 
-    /* Find scrollable banner or product row */
+    /* ======================================
+       FIND HORIZONTAL SCROLLABLE CONTAINER
+    ====================================== */
 
     function findSlider(
       target: EventTarget | null
     ): HTMLElement | null {
 
       if (!(target instanceof Element)) {
+
         return null;
+
       }
 
       let element: Element | null = target;
@@ -110,7 +122,9 @@ function useGlobalHorizontalScroll() {
             );
 
           if (canScroll) {
+
             return element;
+
           }
 
         }
@@ -124,76 +138,7 @@ function useGlobalHorizontalScroll() {
     }
 
     /* ======================================
-       MOUSE WHEEL MOVEMENT
-    ====================================== */
-
-    function handleWheel(event: WheelEvent) {
-
-      // Preserve browser zoom
-
-      if (event.ctrlKey) return;
-
-      if (
-        event.target instanceof Element &&
-        event.target.closest(
-          "input, textarea, select, [contenteditable='true']"
-        )
-      ) {
-        return;
-      }
-
-      const slider = findSlider(event.target);
-
-      if (!slider) return;
-
-      const multiplier =
-        event.deltaMode === 1
-          ? 16
-          : event.deltaMode === 2
-            ? slider.clientWidth
-            : 1;
-
-      const delta =
-        (
-          Math.abs(event.deltaX) >
-          Math.abs(event.deltaY)
-            ? event.deltaX
-            : event.deltaY
-        ) * multiplier;
-
-      const maxScroll =
-        slider.scrollWidth -
-        slider.clientWidth;
-
-      const nextScroll = Math.max(
-        0,
-        Math.min(
-          maxScroll,
-          slider.scrollLeft + delta
-        )
-      );
-
-      // Allow normal page scrolling
-      // when the slider reaches its edge
-
-      if (
-        Math.abs(
-          nextScroll - slider.scrollLeft
-        ) < 0.5
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-
-      event.stopPropagation();
-
-      slider.scrollLeft = nextScroll;
-
-    }
-
-    /* ======================================
-       MOUSE DRAG START
+       START MANUAL MOUSE DRAGGING
     ====================================== */
 
     function handleMouseDown(
@@ -210,7 +155,9 @@ function useGlobalHorizontalScroll() {
           "button, input, select, textarea, [contenteditable='true']"
         )
       ) {
+
         return;
+
       }
 
       const slider = findSlider(event.target);
@@ -231,6 +178,8 @@ function useGlobalHorizontalScroll() {
 
     /* ======================================
        MOVE BANNERS LEFT AND RIGHT
+
+       Only while holding the mouse button
     ====================================== */
 
     function handleMouseMove(
@@ -255,16 +204,19 @@ function useGlobalHorizontalScroll() {
 
       if (!isDragging) {
 
-        if (Math.abs(distanceX) < 6) {
-          return;
-        }
-
         if (
+          Math.abs(distanceY) > 6 &&
           Math.abs(distanceY) >
-          Math.abs(distanceX)
+            Math.abs(distanceX)
         ) {
 
           handleMouseUp();
+
+          return;
+
+        }
+
+        if (Math.abs(distanceX) < 6) {
 
           return;
 
@@ -307,12 +259,19 @@ function useGlobalHorizontalScroll() {
 
     }
 
-    /* Prevent accidental product navigation
-       while dragging */
+    /* ======================================
+       PREVENT ACCIDENTAL PRODUCT NAVIGATION
+       DURING DRAGGING
+    ====================================== */
 
-    function handleClick(event: MouseEvent) {
+    function handleClick(
+      event: MouseEvent
+    ) {
 
-      if (suppressClick && event.detail !== 0) {
+      if (
+        suppressClick &&
+        event.detail !== 0
+      ) {
 
         event.preventDefault();
 
@@ -324,7 +283,9 @@ function useGlobalHorizontalScroll() {
 
     }
 
-    /* Prevent browser image dragging */
+    /* ======================================
+       PREVENT NATIVE IMAGE DRAGGING
+    ====================================== */
 
     function handleDragStart(
       event: DragEvent
@@ -340,16 +301,10 @@ function useGlobalHorizontalScroll() {
 
     /* ======================================
        GLOBAL EVENT LISTENERS
-    ====================================== */
 
-    document.addEventListener(
-      "wheel",
-      handleWheel,
-      {
-        passive: false,
-        capture: true,
-      }
-    );
+       No mouse-wheel listener
+       Normal vertical page scrolling
+    ====================================== */
 
     document.addEventListener(
       "mousedown",
@@ -382,17 +337,13 @@ function useGlobalHorizontalScroll() {
       handleMouseUp
     );
 
-    /* Cleanup event listeners */
+    /* ======================================
+       CLEANUP EVENT LISTENERS
+    ====================================== */
 
     return () => {
 
       handleMouseUp();
-
-      document.removeEventListener(
-        "wheel",
-        handleWheel,
-        true
-      );
 
       document.removeEventListener(
         "mousedown",
@@ -504,9 +455,7 @@ function WebsiteLayout() {
 
             <Route
               path="/category/:category"
-              element={
-                <CategoryLandingPage />
-              }
+              element={<CategoryLandingPage />}
             />
 
             {/* Category product listing */}
@@ -633,7 +582,7 @@ function WebsiteLayout() {
 
 export default function App() {
 
-  /* Enable global horizontal movement */
+  /* Enable manual horizontal dragging only */
 
   useGlobalHorizontalScroll();
 

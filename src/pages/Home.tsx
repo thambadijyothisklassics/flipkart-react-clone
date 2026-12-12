@@ -478,7 +478,7 @@ function ShoppingServices() {
   ======================================== */
 
   const serviceImages = import.meta.glob<string>(
-    "../assets/services/*.{png,jpg,jpeg,webp}",
+    "../assets/Services/*.{png,jpg,jpeg,webp}",
     {
       eager: true,
       query: "?url",
@@ -612,7 +612,7 @@ function ShoppingServices() {
 
     const image =
       serviceImages[
-        `../assets/services/${service.image}`
+        `../assets/Services/${service.image}`
       ];
 
     return (

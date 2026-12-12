@@ -31466,3 +31466,141 @@ main.fk-cart-page
   }
 
 }
+
+/* ==========================================
+   REMOVE CAROUSEL ARROWS - ALL PAGES
+========================================== */
+
+/* Shopping services arrows */
+
+.fk31-services-prev,
+.fk31-services-next,
+.fk-service-scroll-arrow {
+  display: none !important;
+}
+
+/* Banner and product carousel arrows */
+
+button[class*="carousel-prev"],
+button[class*="carousel-next"],
+button[class*="slider-prev"],
+button[class*="slider-next"],
+button[class*="banner-prev"],
+button[class*="banner-next"],
+button[class*="scroll-arrow"],
+button[class*="scroll-prev"],
+button[class*="scroll-next"],
+button[class*="slider-arrow"],
+button[class*="carousel-arrow"],
+button[class*="banner-arrow"] {
+  display: none !important;
+}
+
+/* Common carousel navigation buttons */
+
+.swiper-button-prev,
+.swiper-button-next,
+.slick-prev,
+.slick-next,
+.carousel-control-prev,
+.carousel-control-next {
+  display: none !important;
+}
+
+/* Shopping services full width */
+
+.fk31-services-slider {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Hide carousel scrollbars */
+
+.fk31-services-slider {
+  scrollbar-width: none !important;
+}
+
+.fk31-services-slider::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* ==========================================
+   REMOVE ALL CAROUSEL ARROW BUTTONS
+   GLOBAL WEBSITE UPDATE
+========================================== */
+
+/* Shopping Services */
+
+#root .fk31-services-prev,
+#root .fk31-services-next,
+#root .fk-service-scroll-arrow,
+
+/* Premium Spotlight */
+
+#root .fk-spotlight-arrow,
+#root .fk-spotlight-left,
+#root .fk-spotlight-right,
+
+/* Fashion Deals */
+
+#root .fk-fashion-deal-arrow,
+#root .fk-fashion-deal-prev,
+#root .fk-fashion-deal-next,
+
+/* All Internal Category Pages */
+
+#root .fk-int-arrow,
+#root .fk-int-prev,
+#root .fk-int-next,
+
+/* Product Details - Similar Products */
+
+#root .fkpd-new-slider-arrow,
+
+/* Product Section Navigation */
+
+#root button[aria-label="Previous products"],
+#root button[aria-label="Next products"],
+
+/* Trending Collections */
+
+#root button[aria-label="Previous collections"],
+#root button[aria-label="Next collections"],
+
+/* Shopping Services Navigation */
+
+#root button[aria-label="Previous shopping services"],
+#root button[aria-label="Next shopping services"],
+
+/* Spotlight Navigation */
+
+#root button[aria-label="Previous spotlight banner"],
+#root button[aria-label="Next spotlight banner"],
+
+/* Fashion Offers Navigation */
+
+#root button[aria-label="Previous offers"],
+#root button[aria-label="Next offers"],
+
+/* Hero Banner Navigation */
+
+#root button[aria-label="Previous banner"],
+#root button[aria-label="Next banner"],
+#root button[aria-label="Previous slide"],
+#root button[aria-label="Next slide"],
+
+/* Common Carousel Libraries */
+
+#root .swiper-button-prev,
+#root .swiper-button-next,
+#root .slick-prev,
+#root .slick-next,
+#root .carousel-control-prev,
+#root .carousel-control-next {
+
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+
+}
