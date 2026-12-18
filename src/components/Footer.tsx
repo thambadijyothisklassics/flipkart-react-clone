@@ -1,309 +1,550 @@
-
-import { useState } from "react";
-
 import { Link } from "react-router-dom";
 
 import {
-  Store,
-  Gift,
-  Headphones,
-  CreditCard,
-  ShieldCheck,
   ShoppingBag,
-  X,
+  Star,
+  Gift,
+  CircleHelp,
 } from "lucide-react";
 
-// ========================================
-// FOOTER DATA
-// ========================================
+/* ==========================================
+   FOOTER LINKS
+========================================== */
 
-interface FooterItem {
+const aboutLinks = [
+  { label: "Contact Us", path: "/contact" },
+  { label: "About Us", path: "/about" },
+  { label: "Careers", path: "/careers" },
+  { label: "Flipkart Stories", path: "/stories" },
+  { label: "Press", path: "/press" },
+  {
+    label: "Corporate Information",
+    path: "/corporate-information",
+  },
+];
+
+const groupLinks = [
+  {
+    label: "Myntra",
+    path: "https://www.myntra.com/",
+  },
+  {
+    label: "Cleartrip",
+    path: "https://www.cleartrip.com/",
+  },
+  {
+    label: "Shopsy",
+    path: "https://www.shopsy.in/",
+  },
+];
+
+const helpLinks = [
+  { label: "Payments", path: "/payments" },
+  { label: "Shipping", path: "/shipping" },
+  {
+    label: "Cancellation & Returns",
+    path: "/returns",
+  },
+  { label: "FAQ", path: "/faq" },
+];
+
+const policyLinks = [
+  {
+    label: "Cancellation & Returns",
+    path: "/returns",
+  },
+  { label: "Terms Of Use", path: "/terms" },
+  { label: "Security", path: "/security" },
+  { label: "Privacy", path: "/privacy" },
+  { label: "Sitemap", path: "/sitemap" },
+  {
+    label: "Grievance Redressal",
+    path: "/grievance",
+  },
+  {
+    label: "EPR Compliance",
+    path: "/epr-compliance",
+  },
+  {
+    label: "FSSAI Food Safety Connect App",
+    path: "/food-safety",
+  },
+  {
+    label: "Dark Pattern Self-Audit Certification",
+    path: "/dark-pattern-certification",
+  },
+];
+
+/* ==========================================
+   FOOTER COLUMN COMPONENT
+========================================== */
+
+interface FooterLink {
   label: string;
-  path?: string;
+  path: string;
 }
 
-interface FooterGroup {
+interface FooterColumnProps {
   title: string;
-  items: FooterItem[];
+  links: FooterLink[];
 }
 
-const footerGroups: FooterGroup[] = [
-  {
-    title: "ABOUT",
-    items: [
-      { label: "Contact Us" },
-      { label: "About Us" },
-      { label: "Careers" },
-      { label: "Flipkart Stories" },
-      { label: "Press" },
-      { label: "Corporate Information" },
-    ],
-  },
-  {
-    title: "GROUP COMPANIES",
-    items: [
-      { label: "Myntra" },
-      { label: "Cleartrip" },
-      { label: "Shopsy" },
-    ],
-  },
-  {
-    title: "HELP",
-    items: [
-      { label: "Payments" },
-      { label: "Shipping" },
-      { label: "Cancellation & Returns" },
-      { label: "FAQ" },
-      { label: "My Orders", path: "/orders" },
-      { label: "My Account", path: "/profile" },
-    ],
-  },
-  {
-    title: "CONSUMER POLICY",
-    items: [
-      { label: "Cancellation & Returns" },
-      { label: "Terms Of Use" },
-      { label: "Security" },
-      { label: "Privacy" },
-      { label: "Sitemap" },
-      { label: "Grievance Redressal" },
-    ],
-  },
-];
+function FooterColumn({
+  title,
+  links,
+}: FooterColumnProps) {
+  return (
+    <div className="fk26-footer-column">
+      <h3>{title}</h3>
 
-const paymentMethods = [
-  "VISA",
-  "Mastercard",
-  "RuPay",
-  "UPI",
-  "COD",
-];
+      <div className="fk26-footer-links">
+        {links.map((item) =>
+          item.path.startsWith("https://") ? (
+            <a
+              key={item.label}
+              href={item.path}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {item.label}
+            </a>
+          ) : (
+            <Link
+              key={item.label}
+              to={item.path}
+              onClick={() => window.scrollTo(0, 0)}
+            >
+              {item.label}
+            </Link>
+          )
+        )}
+      </div>
+    </div>
+  );
+}
 
-// ========================================
-// FOOTER COMPONENT
-// ========================================
+/* ==========================================
+   FACEBOOK SVG ICON
+========================================== */
+
+function FacebookIcon() {
+  return (
+    <svg
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+
+      <path d="M13.5 22V13.5H16L16.5 10H13.5V8.5C13.5 7.4 14 7 15 7H17V4H14.5C11.5 4 10 6 10 9V10H7.5V13.5H10V22" />
+    </svg>
+  );
+}
+
+/* ==========================================
+   X / TWITTER SVG ICON
+========================================== */
+
+function TwitterIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M18.9 2H22L15.2 9.8L23.2 22H16.9L12 14.5L5.4 22H2.2L10.5 12.5L2.8 2H9.3L13.7 8.8L18.9 2ZM17.8 20H19.5L8.3 4H6.5L17.8 20Z" />
+    </svg>
+  );
+}
+
+/* ==========================================
+   YOUTUBE SVG ICON
+========================================== */
+
+function YoutubeIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect
+        x="2"
+        y="5"
+        width="20"
+        height="14"
+        rx="4"
+      />
+
+      <path
+        d="M10 9L15 12L10 15V9Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </svg>
+  );
+}
+
+/* ==========================================
+   INSTAGRAM SVG ICON
+========================================== */
+
+function InstagramIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="5"
+      />
+
+      <circle
+        cx="12"
+        cy="12"
+        r="4"
+      />
+
+      <circle
+        cx="17.5"
+        cy="6.5"
+        r="1"
+        fill="currentColor"
+        stroke="none"
+      />
+    </svg>
+  );
+}
+
+/* ==========================================
+   PAYMENT METHODS
+========================================== */
+
+function PaymentMethods() {
+  return (
+    <div
+      className="fk26-payment-methods"
+      aria-label="Illustrative payment methods"
+    >
+      <span className="fk26-payment-card fk26-visa">
+        VISA
+      </span>
+
+      <span
+        className="fk26-payment-card"
+        title="Mastercard"
+      >
+        <span className="fk26-mastercard">
+          <i />
+          <i />
+        </span>
+      </span>
+
+      <span
+        className="fk26-payment-card"
+        title="Maestro"
+      >
+        <span className="fk26-maestro">
+          <i />
+          <i />
+        </span>
+      </span>
+
+      <span className="fk26-payment-card fk26-amex">
+        AMERICAN
+        <br />
+        EXPRESS
+      </span>
+
+      <span className="fk26-payment-card fk26-diners">
+        ◐
+      </span>
+
+      <span className="fk26-payment-card fk26-discover">
+        DISCOVER
+      </span>
+
+      <span className="fk26-payment-card fk26-rupay">
+        RuPay
+      </span>
+
+      <span className="fk26-payment-card fk26-payment-small">
+        NET
+        <br />
+        BANKING
+      </span>
+
+      <span className="fk26-payment-card fk26-payment-small">
+        CASH ON
+        <br />
+        DELIVERY
+      </span>
+
+      <span className="fk26-payment-card fk26-payment-small">
+        EASY EMI
+        <br />
+        OPTIONS
+      </span>
+    </div>
+  );
+}
+
+/* ==========================================
+   COMPANY ADDRESS
+========================================== */
+
+function CompanyAddress() {
+  return (
+    <>
+      Flipkart Internet Private Limited,
+      <br />
+      Buildings Alyssa, Begonia &amp;
+      <br />
+      Clove Embassy Tech Village,
+      <br />
+      Outer Ring Road, Devarabeesanahalli Village,
+      <br />
+      Bengaluru, 560103,
+      <br />
+      Karnataka, India
+    </>
+  );
+}
+
+/* ==========================================
+   SOCIAL MEDIA LINKS
+========================================== */
+
+function SocialLinks() {
+  return (
+    <div className="fk26-footer-social">
+      <h3>Social</h3>
+
+      <div className="fk26-social-icons">
+        <a
+          href="https://www.facebook.com/flipkart/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Facebook"
+          title="Facebook"
+        >
+          <FacebookIcon />
+        </a>
+
+        <a
+          href="https://x.com/Flipkart"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="X"
+          title="X"
+        >
+          <TwitterIcon />
+        </a>
+
+        <a
+          href="https://www.youtube.com/flipkart"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="YouTube"
+          title="YouTube"
+        >
+          <YoutubeIcon />
+        </a>
+
+        <a
+          href="https://www.instagram.com/flipkart/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram"
+          title="Instagram"
+        >
+          <InstagramIcon />
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/* ==========================================
+   MAIN FOOTER COMPONENT
+========================================== */
 
 export default function Footer() {
-
-  const [notice, setNotice] = useState("");
-
-  const currentYear = new Date().getFullYear();
-
-  function showNotice(label: string) {
-    setNotice(
-      `${label} is not available in this demo website yet.`
-    );
-  }
-
   return (
-    <footer className="fk22-footer">
+    <footer className="fk26-footer">
 
-      {/* MAIN FOOTER */}
+      {/* ==================================
+          MAIN FOOTER SECTION
+      ================================== */}
 
-      <div className="fk22-footer-main">
+      <div className="fk26-footer-main">
 
-        {footerGroups.map((group) => (
-          <div
-            className="fk22-footer-column"
-            key={group.title}
-          >
-            <h3>{group.title}</h3>
+        {/* ABOUT */}
 
-            {group.items.map((item) =>
-              item.path ? (
-                <Link
-                  key={item.label}
-                  to={item.path}
-                >
-                  {item.label}
-                </Link>
-              ) : (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => showNotice(item.label)}
-                >
-                  {item.label}
-                </button>
-              )
-            )}
-          </div>
-        ))}
+        <FooterColumn
+          title="ABOUT"
+          links={aboutLinks}
+        />
 
-        {/* SHOPPING LINKS */}
+        {/* GROUP COMPANIES */}
 
-        <div className="fk22-footer-column fk22-footer-contact">
+        <FooterColumn
+          title="GROUP COMPANIES"
+          links={groupLinks}
+        />
 
-          <h3>SHOPPING</h3>
+        {/* HELP */}
 
-          <Link to="/products">
-            Explore Products
-          </Link>
+        <FooterColumn
+          title="HELP"
+          links={helpLinks}
+        />
 
-          <Link to="/products?offer=sale">
-            Latest Offers
-          </Link>
+        {/* CONSUMER POLICY */}
 
-          <Link to="/cart">
-            Shopping Cart
-          </Link>
+        <FooterColumn
+          title="CONSUMER POLICY"
+          links={policyLinks}
+        />
 
-          <Link to="/wishlist">
-            My Wishlist
-          </Link>
+        {/* MAIL ADDRESS */}
 
-          <Link to="/orders">
-            Track Orders
-          </Link>
+        <div className="fk26-footer-column fk26-footer-mail">
+          <h3>Mail Us:</h3>
 
-          <h3 className="fk22-social-heading">
-            SOCIAL
-          </h3>
+          <address className="fk26-footer-address">
+            <CompanyAddress />
+          </address>
 
-          <div className="fk22-social-links">
-
-            <button
-              type="button"
-              aria-label="Facebook"
-              onClick={() => showNotice("Facebook")}
-            >
-              f
-            </button>
-
-            <button
-              type="button"
-              aria-label="Instagram"
-              onClick={() => showNotice("Instagram")}
-            >
-              ◎
-            </button>
-
-            <button
-              type="button"
-              aria-label="YouTube"
-              onClick={() => showNotice("YouTube")}
-            >
-              ▶
-            </button>
-
-            <button
-              type="button"
-              aria-label="X"
-              onClick={() => showNotice("X")}
-            >
-              𝕏
-            </button>
-
-          </div>
-
+          <SocialLinks />
         </div>
 
-        {/* WEBSITE INFORMATION */}
+        {/* REGISTERED OFFICE ADDRESS */}
 
-        <div className="fk22-footer-column fk22-footer-office">
+        <div className="fk26-footer-column fk26-footer-office">
+          <h3>Registered Office Address:</h3>
 
-          <h3>WEBSITE INFORMATION</h3>
+          <address className="fk26-footer-address">
+            <CompanyAddress />
 
-          <div className="fk22-footer-brand">
-            Flipkart
-            <ShoppingBag size={21} />
-          </div>
+            <br />
 
-          <p>
-            Explore fashion, electronics,
-            mobiles, home essentials and more.
-          </p>
+            CIN : U51109KA2012PTC066107
 
-          <p>
-            An educational e-commerce clone
-            built using React and TypeScript.
-          </p>
+            <br />
 
-          <div className="fk22-footer-secure">
-            <ShieldCheck size={18} />
-            Demo Shopping Experience
-          </div>
+            Telephone:{" "}
 
+            <a href="tel:04445614700">
+              044-45614700
+            </a>
+
+            {" / "}
+
+            <a href="tel:04467415800">
+              044-67415800
+            </a>
+          </address>
         </div>
 
       </div>
 
-      {/* BOTTOM FOOTER */}
+      {/* ==================================
+          FOOTER BOTTOM SECTION
+      ================================== */}
 
-      <div className="fk22-footer-bottom">
+      <div className="fk26-footer-bottom">
 
-        <button
-          type="button"
-          className="fk22-bottom-link"
-          onClick={() => showNotice("Become a Seller")}
-        >
-          <Store size={18} />
-          <span>Become a Seller</span>
-        </button>
+        {/* BECOME A SELLER */}
 
         <Link
-          to="/products?offer=sale"
-          className="fk22-bottom-link"
+          to="/seller"
+          className="fk26-footer-bottom-link"
+          onClick={() => window.scrollTo(0, 0)}
         >
-          <ShoppingBag size={18} />
-          <span>Advertised Offers</span>
+          <ShoppingBag size={17} />
+
+          <span>Become a Seller</span>
         </Link>
 
-        <button
-          type="button"
-          className="fk22-bottom-link"
-          onClick={() => showNotice("Gift Cards")}
+        {/* ADVERTISE */}
+
+        <Link
+          to="/advertise"
+          className="fk26-footer-bottom-link"
+          onClick={() => window.scrollTo(0, 0)}
         >
-          <Gift size={18} />
+          <Star size={17} />
+
+          <span>Advertise</span>
+        </Link>
+
+        {/* GIFT CARDS */}
+
+        <Link
+          to="/gift-cards"
+          className="fk26-footer-bottom-link"
+          onClick={() => window.scrollTo(0, 0)}
+        >
+          <Gift size={17} />
+
           <span>Gift Cards</span>
-        </button>
+        </Link>
 
-        <button
-          type="button"
-          className="fk22-bottom-link"
-          onClick={() => showNotice("Help Center")}
+        {/* HELP CENTER */}
+
+        <Link
+          to="/help-center"
+          className="fk26-footer-bottom-link"
+          onClick={() => window.scrollTo(0, 0)}
         >
-          <Headphones size={18} />
+          <CircleHelp size={17} />
+
           <span>Help Center</span>
-        </button>
+        </Link>
 
-        <div className="fk22-copyright">
-          © {currentYear} Flipkart Clone
+        {/* COPYRIGHT */}
+
+        <div className="fk26-footer-copyright">
+          © 2007-{new Date().getFullYear()} Flipkart Clone
         </div>
 
-        <div
-          className="fk22-payment-methods"
-          aria-label="Demo payment methods"
-        >
-          <CreditCard size={20} />
+        {/* PAYMENT METHODS */}
 
-          {paymentMethods.map((method) => (
-            <span key={method}>
-              {method}
-            </span>
-          ))}
-        </div>
+        <PaymentMethods />
 
       </div>
 
-      {/* SERVICE NOTICE */}
+      {/* EDUCATIONAL PROJECT DISCLAIMER */}
 
-      {notice && (
-        <div
-          className="fk22-footer-notice"
-          role="status"
-        >
-          <span>{notice}</span>
-
-          <button
-            type="button"
-            aria-label="Close notification"
-            onClick={() => setNotice("")}
-          >
-            <X size={18} />
-          </button>
-        </div>
-      )}
+      <div className="fk26-footer-disclaimer">
+        Independent educational clone. Not affiliated
+        with Flipkart. Company details are displayed
+        for design reference only.
+      </div>
 
     </footer>
   );

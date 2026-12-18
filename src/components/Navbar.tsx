@@ -33,6 +33,9 @@ import {
   History,
   TrendingUp,
   ArrowUpLeft,
+  Ticket,
+  Tag,
+  Gift,
 } from "lucide-react";
 
 import {
@@ -44,11 +47,13 @@ import { products } from "../data/products";
 
 import "../styles/navbar.css";
 
-// ========================================
-// SEARCH CONFIGURATION
-// ========================================
+/* ========================================
+   SEARCH CONFIGURATION
+======================================== */
 
 const RECENT_SEARCH_KEY = "flipkartRecentSearches";
+
+const NAVBAR_CART_KEY = "flipkart-cart";
 
 const popularSearches = [
   "Mobiles",
@@ -59,12 +64,20 @@ const popularSearches = [
   "Smart Watch",
 ];
 
+/* ========================================
+   NORMALIZE SEARCH
+======================================== */
+
 function normalize(value: string) {
   return value
     .toLowerCase()
     .trim()
     .replace(/[\s_-]+/g, " ");
 }
+
+/* ========================================
+   GET RECENT SEARCHES
+======================================== */
 
 function getRecentSearches(): string[] {
   try {
@@ -85,20 +98,12 @@ function getRecentSearches(): string[] {
   }
 }
 
-// ========================================
-// MAIN NAVBAR
-// ========================================
-
-// ========================================
-// MODULE 24 - DYNAMIC CART COUNT
-// ========================================
-
-const NAVBAR_CART_KEY = "flipkart-cart";
+/* ========================================
+   DYNAMIC CART COUNT
+======================================== */
 
 function getNavbarCartCount(): number {
-
   try {
-
     const storedCart = localStorage.getItem(
       NAVBAR_CART_KEY
     );
@@ -114,7 +119,6 @@ function getNavbarCartCount(): number {
     }
 
     return cartItems.reduce((total, item) => {
-
       const quantity = Number(item?.quantity);
 
       if (
@@ -125,49 +129,217 @@ function getNavbarCartCount(): number {
       }
 
       return total + Math.floor(quantity);
-
     }, 0);
-
   } catch {
-
     return 0;
-
   }
-
 }
 
-export default function Navbar() {
+/* ========================================
+   ACCOUNT MENU ITEMS
+======================================== */
 
-  // ========================================
-  // DYNAMIC CART COUNT STATE
-  // ========================================
+const accountMenuItems = [
+  {
+    label: "My Profile",
+    path: "/profile",
+    icon: CircleUserRound,
+  },
+  {
+    label: "Orders",
+    path: "/orders",
+    icon: Package,
+  },
+  {
+    label: "Wishlist",
+    path: "/wishlist",
+    icon: Heart,
+  },
+  {
+    label: "Notifications",
+    path: "/notifications",
+    icon: Bell,
+  },
+  {
+    label: "My Coupons",
+    path: "/coupons",
+    icon: Ticket,
+  },
+  {
+    label: "Special Offers",
+    path: "/offers",
+    icon: Tag,
+  },
+  {
+    label: "Gift Cards",
+    path: "/gift-cards",
+    icon: Gift,
+  },
+];
+
+/* ========================================
+   MORE MENU ITEMS
+======================================== */
+
+const moreMenuItems = [
+  {
+    label: "Notifications",
+    path: "/notifications",
+    icon: Bell,
+  },
+  {
+    label: "My Coupons",
+    path: "/coupons",
+    icon: Ticket,
+  },
+  {
+    label: "Special Offers",
+    path: "/offers",
+    icon: Tag,
+  },
+  {
+    label: "Customer Support",
+    path: "/help-center",
+    icon: Headphones,
+  },
+  {
+    label: "Become a Seller",
+    path: "/seller",
+    icon: Store,
+  },
+];
+
+/* ========================================
+   MOBILE MENU ITEMS
+======================================== */
+
+const mobileMenuItems = [
+  {
+    label: "My Orders",
+    path: "/orders",
+    icon: Package,
+  },
+  {
+    label: "Wishlist",
+    path: "/wishlist",
+    icon: Heart,
+  },
+  {
+    label: "Notifications",
+    path: "/notifications",
+    icon: Bell,
+  },
+  {
+    label: "My Coupons",
+    path: "/coupons",
+    icon: Ticket,
+  },
+  {
+    label: "Special Offers",
+    path: "/offers",
+    icon: Tag,
+  },
+  {
+    label: "Gift Cards",
+    path: "/gift-cards",
+    icon: Gift,
+  },
+  {
+    label: "Customer Support",
+    path: "/help-center",
+    icon: Headphones,
+  },
+  {
+    label: "Become a Seller",
+    path: "/seller",
+    icon: Store,
+  },
+];
+
+/* ========================================
+   MAIN NAVBAR COMPONENT
+======================================== */
+
+export default function Navbar() {
+  const navigate = useNavigate();
+
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  /* ========================================
+     CART COUNT STATE
+  ======================================== */
 
   const [cartCount, setCartCount] =
     useState<number>(getNavbarCartCount);
 
-  // ========================================
-  // AUTOMATIC CART COUNT UPDATES
-  // ========================================
+  /* ========================================
+     AUTHENTICATION STATE
+  ======================================== */
+
+  const [currentUser, setCurrentUser] =
+    useState(getCurrentUser);
+
+  /* ========================================
+     SEARCH STATES
+  ======================================== */
+
+  const [search, setSearch] = useState("");
+
+  const [searchOpen, setSearchOpen] =
+    useState(false);
+
+  const [activeSuggestion, setActiveSuggestion] =
+    useState(-1);
+
+  const [recentSearches, setRecentSearches] =
+    useState<string[]>(getRecentSearches);
+
+  /* ========================================
+     NAVIGATION STATES
+  ======================================== */
+
+  const [dropdown, setDropdown] = useState("");
+
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
+
+  /* ========================================
+     DELIVERY LOCATION STATES
+  ======================================== */
+
+  const [locationOpen, setLocationOpen] =
+    useState(false);
+
+  const [pincode, setPincode] = useState("");
+
+  const [location, setLocation] = useState(
+    () =>
+      localStorage.getItem("deliveryLocation") || ""
+  );
+
+  const [locationError, setLocationError] =
+    useState("");
+
+  /* ========================================
+     AUTOMATIC CART COUNT UPDATES
+  ======================================== */
 
   useEffect(() => {
-
     function updateCartCount() {
-
       setCartCount(getNavbarCartCount());
-
     }
 
     function handleStorage(event: StorageEvent) {
-
       if (
         event.key === NAVBAR_CART_KEY ||
         event.key === null
       ) {
-
         updateCartCount();
-
       }
-
     }
 
     updateCartCount();
@@ -188,7 +360,6 @@ export default function Navbar() {
     );
 
     return () => {
-
       window.removeEventListener(
         "cart-updated",
         updateCartCount
@@ -203,59 +374,12 @@ export default function Navbar() {
         "focus",
         updateCartCount
       );
-
     };
-
   }, []);
 
-  const navigate = useNavigate();
-
-  const searchRef = useRef<HTMLDivElement>(null);
-
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // AUTHENTICATION
-
-  const [currentUser, setCurrentUser] =
-    useState(getCurrentUser);
-
-  // SEARCH STATES
-
-  const [search, setSearch] = useState("");
-
-  const [searchOpen, setSearchOpen] =
-    useState(false);
-
-  const [activeSuggestion, setActiveSuggestion] =
-    useState(-1);
-
-  const [recentSearches, setRecentSearches] =
-    useState<string[]>(getRecentSearches);
-
-  // NAVIGATION STATES
-
-  const [dropdown, setDropdown] = useState("");
-
-  const [mobileOpen, setMobileOpen] =
-    useState(false);
-
-  // LOCATION STATES
-
-  const [locationOpen, setLocationOpen] =
-    useState(false);
-
-  const [pincode, setPincode] = useState("");
-
-  const [location, setLocation] = useState(
-    () => localStorage.getItem("deliveryLocation") || ""
-  );
-
-  const [locationError, setLocationError] =
-    useState("");
-
-  // ========================================
-  // AUTHENTICATION SYNCHRONIZATION
-  // ========================================
+  /* ========================================
+     AUTHENTICATION SYNCHRONIZATION
+  ======================================== */
 
   useEffect(() => {
     function syncAuth() {
@@ -295,27 +419,34 @@ export default function Navbar() {
     };
   }, []);
 
-  // ========================================
-  // LOGOUT
-  // ========================================
+  /* ========================================
+     CLOSE ALL NAVIGATION MENUS
+  ======================================== */
+
+  function closeMenus() {
+    setDropdown("");
+    setMobileOpen(false);
+    setSearchOpen(false);
+    setActiveSuggestion(-1);
+  }
+
+  /* ========================================
+     LOGOUT FUNCTION
+  ======================================== */
 
   function handleLogout() {
     logoutDemoUser();
 
     setCurrentUser(null);
 
-    setDropdown("");
-
-    setMobileOpen(false);
-
-    setSearchOpen(false);
+    closeMenus();
 
     navigate("/login");
   }
 
-  // ========================================
-  // DYNAMIC SEARCH SUGGESTIONS
-  // ========================================
+  /* ========================================
+     DYNAMIC SEARCH SUGGESTIONS
+  ======================================== */
 
   const suggestions = useMemo(() => {
     const query = normalize(search);
@@ -353,9 +484,9 @@ export default function Navbar() {
     ).slice(0, 8);
   }, [search, recentSearches]);
 
-  // ========================================
-  // CLOSE DROPDOWNS
-  // ========================================
+  /* ========================================
+     CLOSE DROPDOWNS
+  ======================================== */
 
   useEffect(() => {
     function handleEscape(
@@ -382,6 +513,15 @@ export default function Navbar() {
         setSearchOpen(false);
         setActiveSuggestion(-1);
       }
+
+      if (
+        actionsRef.current &&
+        !actionsRef.current.contains(
+          event.target as Node
+        )
+      ) {
+        setDropdown("");
+      }
     }
 
     window.addEventListener(
@@ -407,9 +547,9 @@ export default function Navbar() {
     };
   }, []);
 
-  // ========================================
-  // RECENT SEARCHES
-  // ========================================
+  /* ========================================
+     SAVE RECENT SEARCHES
+  ======================================== */
 
   function saveRecentSearch(value: string) {
     const updated = [
@@ -428,6 +568,10 @@ export default function Navbar() {
     );
   }
 
+  /* ========================================
+     CLEAR RECENT SEARCHES
+  ======================================== */
+
   function clearRecentSearches() {
     setRecentSearches([]);
 
@@ -438,9 +582,9 @@ export default function Navbar() {
     setActiveSuggestion(-1);
   }
 
-  // ========================================
-  // SUBMIT SEARCH
-  // ========================================
+  /* ========================================
+     SUBMIT SEARCH
+  ======================================== */
 
   function submitSearch(value: string) {
     const keyword = value.trim();
@@ -451,13 +595,7 @@ export default function Navbar() {
 
     setSearch(keyword);
 
-    setSearchOpen(false);
-
-    setActiveSuggestion(-1);
-
-    setDropdown("");
-
-    setMobileOpen(false);
+    closeMenus();
 
     inputRef.current?.blur();
 
@@ -486,9 +624,9 @@ export default function Navbar() {
     submitSearch(search);
   }
 
-  // ========================================
-  // KEYBOARD NAVIGATION
-  // ========================================
+  /* ========================================
+     SEARCH KEYBOARD NAVIGATION
+  ======================================== */
 
   function handleSearchKeyDown(
     event: KeyboardEvent<HTMLInputElement>
@@ -529,9 +667,9 @@ export default function Navbar() {
     }
   }
 
-  // ========================================
-  // CLEAR SEARCH
-  // ========================================
+  /* ========================================
+     CLEAR SEARCH
+  ======================================== */
 
   function clearSearch() {
     setSearch("");
@@ -543,9 +681,9 @@ export default function Navbar() {
     inputRef.current?.focus();
   }
 
-  // ========================================
-  // DELIVERY LOCATION
-  // ========================================
+  /* ========================================
+     SAVE DELIVERY LOCATION
+  ======================================== */
 
   function saveLocation() {
     if (!/^[1-9][0-9]{5}$/.test(pincode)) {
@@ -568,28 +706,32 @@ export default function Navbar() {
     setLocationError("");
   }
 
-  // ========================================
-  // NAVBAR DROPDOWNS
-  // ========================================
+  /* ========================================
+     TOGGLE NAVBAR DROPDOWNS
+  ======================================== */
 
   function toggleDropdown(name: string) {
     setSearchOpen(false);
+
+    setMobileOpen(false);
 
     setDropdown((current) =>
       current === name ? "" : name
     );
   }
 
-  // ========================================
-  // NAVBAR UI
-  // ========================================
+  /* ========================================
+     NAVBAR UI
+  ======================================== */
 
   return (
     <>
       <header className="fk-navbar">
         <div className="fk-navbar-container">
 
-          {/* TOP ROW */}
+          {/* =================================
+              TOP ROW
+          ================================= */}
 
           <div className="fk-top-row">
 
@@ -601,9 +743,7 @@ export default function Navbar() {
                 className="fk-brand-tab active"
                 onClick={() => {
                   setSearch("");
-                  setSearchOpen(false);
-                  setDropdown("");
-                  setMobileOpen(false);
+                  closeMenus();
                 }}
               >
                 <span className="fk-brand-symbol">
@@ -616,6 +756,7 @@ export default function Navbar() {
               <Link
                 to="/travel"
                 className="fk-brand-tab travel"
+                onClick={closeMenus}
               >
                 <Plane size={25} />
 
@@ -632,8 +773,7 @@ export default function Navbar() {
                 setPincode(location);
                 setLocationError("");
                 setLocationOpen(true);
-                setSearchOpen(false);
-                setDropdown("");
+                closeMenus();
               }}
             >
               <MapPin size={23} />
@@ -653,14 +793,19 @@ export default function Navbar() {
               <ChevronRight size={17} />
             </button>
 
-            {/* MOBILE MENU BUTTON */}
+            {/* MOBILE MENU TOGGLE */}
 
             <button
               type="button"
               className="fk-mobile-toggle"
-              onClick={() =>
-                setMobileOpen((previous) => !previous)
-              }
+              onClick={() => {
+                setDropdown("");
+                setSearchOpen(false);
+
+                setMobileOpen(
+                  (previous) => !previous
+                );
+              }}
               aria-label="Toggle navigation"
               aria-expanded={mobileOpen}
             >
@@ -668,7 +813,9 @@ export default function Navbar() {
             </button>
           </div>
 
-          {/* MAIN ROW */}
+          {/* =================================
+              MAIN NAVBAR ROW
+          ================================= */}
 
           <div className="fk-main-row">
 
@@ -741,7 +888,9 @@ export default function Navbar() {
                 )}
               </form>
 
-              {/* SEARCH SUGGESTIONS */}
+              {/* =================================
+                  SEARCH SUGGESTIONS
+              ================================= */}
 
               {searchOpen && (
                 <div className="fk-search-dropdown">
@@ -825,7 +974,7 @@ export default function Navbar() {
                     )}
                   </div>
 
-                  {/* NO RESULTS */}
+                  {/* NO SEARCH RESULTS */}
 
                   {suggestions.length === 0 && (
                     <div className="fk-search-no-results">
@@ -865,11 +1014,18 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* RIGHT NAVBAR ACTIONS */}
+            {/* =================================
+                RIGHT NAVBAR ACTIONS
+            ================================= */}
 
-            <div className="fk-actions">
+            <div
+              className="fk-actions"
+              ref={actionsRef}
+            >
 
-              {/* LOGIN DROPDOWN */}
+              {/* =================================
+                  LOGIN / ACCOUNT DROPDOWN
+              ================================= */}
 
               <div className="fk-dropdown-wrapper">
                 <button
@@ -896,6 +1052,8 @@ export default function Navbar() {
                 {dropdown === "login" && (
                   <div className="fk-dropdown fk29-login-dropdown">
 
+                    {/* USER INFORMATION */}
+
                     {currentUser ? (
                       <div className="fk-dropdown-heading">
                         <span>
@@ -910,21 +1068,19 @@ export default function Navbar() {
 
                         <Link
                           to="/register"
-                          onClick={() =>
-                            setDropdown("")
-                          }
+                          onClick={closeMenus}
                         >
                           Sign Up
                         </Link>
                       </div>
                     )}
 
+                    {/* LOGIN LINK */}
+
                     {!currentUser && (
                       <Link
                         to="/login"
-                        onClick={() =>
-                          setDropdown("")
-                        }
+                        onClick={closeMenus}
                       >
                         <CircleUserRound size={18} />
 
@@ -932,62 +1088,48 @@ export default function Navbar() {
                       </Link>
                     )}
 
-                    <Link
-                      to="/profile"
-                      onClick={() =>
-                        setDropdown("")
-                      }
-                    >
-                      <CircleUserRound size={18} />
+                    {/* ALL ACCOUNT MENU LINKS */}
 
-                      My Profile
+                    {accountMenuItems.map((item) => {
+                      const Icon = item.icon;
+
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          onClick={closeMenus}
+                        >
+                          <Icon size={18} />
+
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+
+                    {/* CART INSIDE ACCOUNT MENU */}
+
+                    <Link
+                      to="/cart"
+                      className="fk24-cart-link"
+                      aria-label={`Cart, ${cartCount} items`}
+                      onClick={closeMenus}
+                    >
+                      <span className="fk24-cart-icon-wrapper">
+                        <ShoppingCart size={20} />
+
+                        {cartCount > 0 && (
+                          <span className="fk24-cart-count">
+                            {cartCount > 99
+                              ? "99+"
+                              : cartCount}
+                          </span>
+                        )}
+                      </span>
+
+                      <span>Cart</span>
                     </Link>
 
-                    <Link
-                      to="/orders"
-                      onClick={() =>
-                        setDropdown("")
-                      }
-                    >
-                      <Package size={18} />
-
-                      Orders
-                    </Link>
-
-                    <Link
-                      to="/wishlist"
-                      onClick={() =>
-                        setDropdown("")
-                      }
-                    >
-                      <Heart size={18} />
-
-                      Wishlist
-                    </Link>
-
-                    <Link
-  to="/cart"
-  className="fk24-cart-link"
-  aria-label={`Cart, ${cartCount} items`}
->
-
-  <span className="fk24-cart-icon-wrapper">
-
-    <ShoppingCart size={24} />
-
-    {cartCount > 0 && (
-
-      <span className="fk24-cart-count">
-        {cartCount > 99 ? "99+" : cartCount}
-      </span>
-
-    )}
-
-  </span>
-
-  <span>Cart</span>
-
-</Link>
+                    {/* LOGOUT */}
 
                     {currentUser && (
                       <button
@@ -1002,7 +1144,9 @@ export default function Navbar() {
                 )}
               </div>
 
-              {/* MORE DROPDOWN */}
+              {/* =================================
+                  MORE DROPDOWN
+              ================================= */}
 
               <div className="fk-dropdown-wrapper">
                 <button
@@ -1022,72 +1166,67 @@ export default function Navbar() {
 
                 {dropdown === "more" && (
                   <div className="fk-dropdown fk29-more-dropdown">
-                    <Link
-                      to="/notifications"
-                      onClick={() =>
-                        setDropdown("")
-                      }
-                    >
-                      <Bell size={18} />
 
-                      Notifications
-                    </Link>
+                    {moreMenuItems.map((item) => {
+                      const Icon = item.icon;
 
-                    <Link
-                      to="/support"
-                      onClick={() =>
-                        setDropdown("")
-                      }
-                    >
-                      <Headphones size={18} />
+                      return (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          onClick={closeMenus}
+                        >
+                          <Icon size={18} />
 
-                      Customer Support
-                    </Link>
-
-                    <Link
-                      to="/seller"
-                      onClick={() =>
-                        setDropdown("")
-                      }
-                    >
-                      <Store size={18} />
-
-                      Become a Seller
-                    </Link>
+                          {item.label}
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>
 
-              {/* CART */}
+              {/* =================================
+                  MAIN CART WITH DYNAMIC COUNT
+              ================================= */}
 
               <Link
                 to="/cart"
-                className="fk-action-button"
-                onClick={() => {
-                  setSearchOpen(false);
-                  setDropdown("");
-                  setMobileOpen(false);
-                }}
+                className="fk-action-button fk24-cart-link"
+                aria-label={`Cart, ${cartCount} items`}
+                onClick={closeMenus}
               >
-                <ShoppingCart size={25} />
+                <span className="fk24-cart-icon-wrapper">
+                  <ShoppingCart size={25} />
+
+                  {cartCount > 0 && (
+                    <span className="fk24-cart-count">
+                      {cartCount > 99
+                        ? "99+"
+                        : cartCount}
+                    </span>
+                  )}
+                </span>
 
                 <span>Cart</span>
               </Link>
             </div>
           </div>
 
-          {/* MOBILE NAVIGATION */}
+          {/* =================================
+              MOBILE NAVIGATION
+          ================================= */}
 
           {mobileOpen && (
             <div className="fk-mobile-menu">
+
+              {/* MOBILE AUTHENTICATION */}
 
               {currentUser ? (
                 <>
                   <Link
                     to="/profile"
-                    onClick={() =>
-                      setMobileOpen(false)
-                    }
+                    onClick={closeMenus}
                   >
                     <CircleUserRound size={19} />
 
@@ -1106,9 +1245,7 @@ export default function Navbar() {
                 <>
                   <Link
                     to="/login"
-                    onClick={() =>
-                      setMobileOpen(false)
-                    }
+                    onClick={closeMenus}
                   >
                     <CircleUserRound size={19} />
 
@@ -1117,86 +1254,62 @@ export default function Navbar() {
 
                   <Link
                     to="/register"
-                    onClick={() =>
-                      setMobileOpen(false)
-                    }
+                    onClick={closeMenus}
                   >
+                    <CircleUserRound size={19} />
+
                     Sign Up
                   </Link>
                 </>
               )}
 
-              <Link
-                to="/orders"
-                onClick={() =>
-                  setMobileOpen(false)
-                }
-              >
-                <Package size={19} />
-
-                My Orders
-              </Link>
-
-              <Link
-                to="/wishlist"
-                onClick={() =>
-                  setMobileOpen(false)
-                }
-              >
-                <Heart size={19} />
-
-                Wishlist
-              </Link>
+              {/* MOBILE CART */}
 
               <Link
                 to="/cart"
-                onClick={() =>
-                  setMobileOpen(false)
-                }
+                onClick={closeMenus}
+                aria-label={`Cart, ${cartCount} items`}
               >
-                <ShoppingCart size={19} />
+                <span className="fk24-cart-icon-wrapper">
+                  <ShoppingCart size={19} />
+
+                  {cartCount > 0 && (
+                    <span className="fk24-cart-count">
+                      {cartCount > 99
+                        ? "99+"
+                        : cartCount}
+                    </span>
+                  )}
+                </span>
 
                 My Cart
               </Link>
 
-              <Link
-                to="/notifications"
-                onClick={() =>
-                  setMobileOpen(false)
-                }
-              >
-                <Bell size={19} />
+              {/* ALL MOBILE INTERNAL PAGE LINKS */}
 
-                Notifications
-              </Link>
+              {mobileMenuItems.map((item) => {
+                const Icon = item.icon;
 
-              <Link
-                to="/support"
-                onClick={() =>
-                  setMobileOpen(false)
-                }
-              >
-                <Headphones size={19} />
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={closeMenus}
+                  >
+                    <Icon size={19} />
 
-                Customer Support
-              </Link>
-
-              <Link
-                to="/seller"
-                onClick={() =>
-                  setMobileOpen(false)
-                }
-              >
-                <Store size={19} />
-
-                Become a Seller
-              </Link>
+                    {item.label}
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>
       </header>
 
-      {/* DELIVERY LOCATION MODAL */}
+      {/* =================================
+          DELIVERY LOCATION MODAL
+      ================================= */}
 
       {locationOpen && (
         <div
